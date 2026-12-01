@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Student Management System</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -10,60 +10,77 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <header class="top">
-    <h1>Student Management System</h1>
-    <button type="button" id="add" class="primary">Add student</button>
-  </header>
+  <div class="app">
+    <aside class="side">
+      <p class="brand"><span aria-hidden="true">🎓</span> Campus<b>SMS</b></p>
+      <nav aria-label="Sections"><a href="#overview">Overview</a><a href="#students">Students</a></nav>
+      <div class="side-foot">
+        <button type="button" id="theme">Switch theme</button>
+        <button type="button" id="reset">Reset sample data</button>
+      </div>
+    </aside>
 
-  <main>
-    <section class="stats" aria-label="Summary">
-      <div><span id="statTotal">0</span><small>Students</small></div>
-      <div><span id="statGpa">0.00</span><small>Average GPA</small></div>
-      <div><span id="statTop">-</span><small>Top student</small></div>
-    </section>
+    <main>
+      <header class="head">
+        <div><h1>Student Management</h1><p class="muted">Jimma University, Agaro Campus</p></div>
+        <button type="button" id="add" class="primary">+ Add student</button>
+      </header>
 
-    <section class="toolbar" aria-label="Find students">
-      <label>Search <input id="search" type="search" placeholder="Name, ID or email" /></label>
-      <label>Department <select id="filterDept"><option value="">All departments</option></select></label>
-      <label>Sort by
-        <select id="sort">
-          <option value="name">Name (A to Z)</option>
-          <option value="gpa">GPA (high to low)</option>
-          <option value="year">Year</option>
-          <option value="id">Student ID</option>
-        </select>
-      </label>
-      <button type="button" id="export">Export CSV</button>
-    </section>
+      <section id="overview" aria-label="Overview">
+        <div class="stats">
+          <div class="stat"><small>Total students</small><strong id="sTotal">0</strong></div>
+          <div class="stat"><small>Average GPA</small><strong id="sGpa">0.00</strong></div>
+          <div class="stat"><small>Honors (3.5+)</small><strong id="sHon">0</strong></div>
+          <div class="stat"><small>At risk (below 2.0)</small><strong id="sRisk">0</strong></div>
+        </div>
+        <div class="panel"><h2>Students by department</h2><div id="chart" class="chart"></div></div>
+      </section>
 
-    <div class="table-wrap">
-      <table>
-        <thead><tr><th>ID</th><th>Name</th><th>Department</th><th>Year</th><th>GPA</th><th><span class="sr">Actions</span></th></tr></thead>
-        <tbody id="rows"></tbody>
-      </table>
-      <p id="empty" class="empty" hidden>No students match. Change the search or add a new student.</p>
-    </div>
-    <p id="status" class="status" role="status"></p>
-  </main>
+      <section id="students" aria-label="Students">
+        <div class="toolbar">
+          <label class="grow">Search <input id="search" type="search" placeholder="Name, ID or email" /></label>
+          <label>Department <select id="fDept"><option value="">All</option></select></label>
+          <label>Status <select id="fStatus"><option value="">All</option><option>Honors</option><option>Good</option><option>Fair</option><option>At risk</option></select></label>
+          <label>Sort <select id="sort"><option value="name">Name</option><option value="gpa">GPA (high first)</option><option value="year">Year</option><option value="id">Student ID</option></select></label>
+          <button type="button" id="export">Export CSV</button>
+        </div>
+        <div class="panel table-wrap">
+          <table>
+            <thead><tr><th>Student</th><th>ID</th><th>Department</th><th>Year</th><th>GPA</th><th>Status</th><th><span class="sr">Actions</span></th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+          <p id="empty" class="empty" hidden>No students match. Change the filters or add a student.</p>
+        </div>
+        <div class="pager"><span id="pageInfo" class="muted" role="status"></span>
+          <span><button type="button" id="prev">Previous</button> <button type="button" id="next">Next</button></span>
+        </div>
+      </section>
+    </main>
+  </div>
 
-  <dialog id="dialog">
-    <form id="form" method="dialog" novalidate>
-      <h2 id="dialogTitle">Add student</h2>
+  <dialog id="dialog" aria-labelledby="dTitle">
+    <form id="form" novalidate>
+      <h2 id="dTitle">Add student</h2>
       <label>Full name <input name="name" autocomplete="off" required /></label>
-      <label>Student ID <input name="id" autocomplete="off" placeholder="e.g. RU1234/15" required /></label>
-      <label>Email <input name="email" type="email" autocomplete="off" required /></label>
-      <label>Department <select name="dept" required></select></label>
+      <div class="pair">
+        <label>Student ID <input name="id" autocomplete="off" placeholder="RU1234/15" required /></label>
+        <label>Email <input name="email" type="email" autocomplete="off" required /></label>
+      </div>
+      <label>Department <select name="dept"></select></label>
       <div class="pair">
         <label>Year <select name="year"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
         <label>GPA (0 to 4) <input name="gpa" type="number" min="0" max="4" step="0.01" required /></label>
       </div>
       <p id="error" class="error" role="alert"></p>
-      <div class="buttons">
-        <button type="button" id="cancel">Cancel</button>
-        <button type="submit" class="primary">Save student</button>
-      </div>
+      <div class="buttons"><button type="button" id="cancel">Cancel</button><button type="submit" class="primary">Save student</button></div>
     </form>
   </dialog>
+
+  <dialog id="confirm" aria-labelledby="cTitle">
+    <h2 id="cTitle">Are you sure?</h2><p id="cMsg"></p>
+    <div class="buttons"><button type="button" id="cNo">Cancel</button><button type="button" id="cYes" class="danger">Confirm</button></div>
+  </dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script src="script.js"></script>
 </body>
 </html>
